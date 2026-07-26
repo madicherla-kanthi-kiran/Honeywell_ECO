@@ -1,0 +1,120 @@
+# ============================================================
+# SmartBuildingAI / Eco-Loop Building Agents — Configuration
+# ============================================================
+
+project:
+  name: "Eco-Loop Building Agents"
+  version: "2.0.0"
+  description: "Autonomous Physical AI Closed-Loop Smart Building Control"
+
+# --- Simulation Engine ---
+simulation:
+  idf_baseline: "models/baseline_building.idf"
+  idf_ai_optimized: "models/ai_optimized_building.idf"
+  epw_weather: "energyplus/weather.epw"       # Optional native EnergyPlus weather
+  timestep_minutes: 15
+  duration_hours: 24
+  mode: "physics"                              # "physics" (emulator) | "energyplus" (native binary)
+  energyplus_binary: null                      # Auto-detect if null
+
+  zone:
+    area_m2: 500.0
+    ceiling_height_m: 3.0
+    max_occupancy: 50
+
+  thermal:
+    envelope_ua_w_k: 1800.0
+    thermal_mass_factor: 5.0
+    max_cooling_capacity_w: 85000.0
+    max_heating_capacity_w: 65000.0
+
+# --- HVAC Control Bounds ---
+controls:
+  cooling_setpoint:
+    min: 22.0
+    max: 28.0
+    default: 24.0
+  heating_setpoint:
+    min: 17.5
+    max: 22.0
+    default: 21.0
+  ventilation_rate:
+    min: 0.15
+    max: 1.5
+    default: 0.6
+  deadband_minimum_c: 1.5
+
+  # Night setback (unoccupied hours)
+  night_setback:
+    cooling: 27.5
+    heating: 17.5
+    ventilation: 0.15
+
+# --- Comfort Targets (ASHRAE 55) ---
+comfort:
+  pmv_lower: -0.5
+  pmv_upper: 0.5
+  co2_max_ppm: 800
+  metabolic_rate_met: 1.2
+  clothing_insulation_clo: 0.7
+  air_velocity_m_s: 0.12
+
+# --- LLM / AI Agent ---
+llm:
+  provider: "ollama"                           # "ollama" | "lmstudio" | "openai_compatible"
+  base_url: "http://localhost:11434"
+  model: "llama3:latest"
+  fallback_models:
+    - "qwen2.5:latest"
+    - "mistral:latest"
+  timeout_seconds: 5.0
+  max_retries: 2
+  fallback_to_rules: true                      # Use DomainPhysicsRules if LLM unavailable
+  temperature: 0.1
+  format: "json"
+
+# --- MCP Server ---
+mcp_server:
+  host: "0.0.0.0"
+  port: 8001
+  transport: "stdio"                           # "stdio" | "sse"
+
+# --- Database ---
+database:
+  type: "sqlite"
+  path: "database/smartbuilding.db"
+  schema: "database/schema.sql"
+
+# --- Dashboard ---
+dashboard:
+  host: "0.0.0.0"
+  port: 8000
+  auto_run_simulation: true
+
+# --- Logging ---
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  files:
+    llm: "logs/llm.log"
+    simulation: "logs/simulation.log"
+    runtime: "logs/runtime.log"
+    mcp: "logs/mcp.log"
+  max_file_size_mb: 10
+  backup_count: 3
+
+# --- Carbon Grid Profile ---
+carbon:
+  low_threshold_g_kwh: 220.0
+  high_threshold_g_kwh: 450.0
+  peak_hours_start: 16
+  peak_hours_end: 20
+
+# --- Electricity Pricing ---
+pricing:
+  currency: "USD"
+  off_peak_rate: 0.06                          # $/kWh
+  shoulder_rate: 0.12
+  peak_rate: 0.22
+  peak_hours: [16, 17, 18, 19, 20]
+  shoulder_hours: [7, 8, 9, 10, 11, 12, 13, 14, 15, 21]

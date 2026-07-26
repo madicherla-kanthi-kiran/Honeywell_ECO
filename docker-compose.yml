@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  smartbuilding:
+    build: .
+    container_name: smartbuilding-ai
+    ports:
+      - "8000:8000"   # Dashboard
+      - "8001:8001"   # MCP Server
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./database:/app/database
+      - ./energyplus:/app/energyplus
+      - ./reports:/app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - ollama
+    networks:
+      - smartbuilding-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-llm
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    networks:
+      - smartbuilding-net
+
+volumes:
+  ollama-data:
+
+networks:
+  smartbuilding-net:
+    driver: bridge

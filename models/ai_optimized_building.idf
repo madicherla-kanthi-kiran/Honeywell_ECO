@@ -1,0 +1,164 @@
+! EnergyPlus Input Data File (.idf)
+! Baseline Commercial Campus Office Building Model
+! Eco-Loop Building Agents Hackathon PoC Baseline Model
+! Location: Denver/Golden, CO - Medium Commercial Office Zone
+
+Version, 23.2;
+
+Building,
+    Campus_Office_Zone_Baseline,  !- Name
+    0.0,                     !- North Axis {deg}
+    Suburbs,                 !- Terrain
+    0.04,                    !- Loads Convergence Tolerance Value
+    0.40,                    !- Temperature Convergence Tolerance Value {deltaC}
+    FullInteriorAndExterior, !- Solar Distribution
+    25,                      !- Maximum Number of Warmup Days
+    6;                       !- Minimum Number of Warmup Days
+
+Timestep, 4;
+
+GlobalGeometryRules,
+    UpperLeftCorner,         !- Surface Construction Corner Order
+    Counterclockwise,        !- Vertex Entry Direction
+    World;                   !- Coordinate System
+
+Site:Location,
+    Denver_Golden_CO_USA,    !- Name
+    39.74,                   !- Latitude {deg}
+    -105.18,                 !- Longitude {deg}
+    -7.00,                   !- Time Zone {hr}
+    1829.00;                 !- Elevation {m}
+
+Zone,
+    Main_Office_Zone,        !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0, 0.0, 0.0,          !- X,Y,Z {m}
+    1,                       !- Type
+    1,                       !- Multiplier
+    3.0,                     !- Ceiling Height {m}
+    1500.0;                  !- Volume {m3}
+
+! Baseline Fixed Thermostat Schedule - Heating 21.0 C, Cooling 24.0 C
+ScheduleTypeLimits,
+    TemperatureLimits,       !- Name
+    -50.0,                   !- Lower Limit Value
+    100.0,                   !- Upper Limit Value
+    Continuous,              !- Numeric Type
+    Temperature;             !- Unit Type
+
+Schedule:Compact,
+    Heating_Setpoint_Schedule, !- Name
+    TemperatureLimits,       !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00, 21.0;      !- Field 3 (Fixed 21.0 C)
+
+Schedule:Compact,
+    Heating_Setpoint_Schedule_AI, !- Name
+    TemperatureLimits,       !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00, 18.00;      !- Field 3 (Default Baseline, modified at runtime)
+
+Schedule:Compact,
+    Cooling_Setpoint_Schedule, !- Name
+    TemperatureLimits,       !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00, 24.0;      !- Field 3 (Fixed 24.0 C)
+
+Schedule:Compact,
+    Cooling_Setpoint_Schedule_AI, !- Name
+    TemperatureLimits,       !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00, 27.50;      !- Field 3 (Default Baseline, modified at runtime)
+
+ThermostatSetpoint:DualSetpoint,
+    Office_Dual_Thermostat,  !- Name
+    Heating_Setpoint_Schedule, !- Heating Setpoint Temperature Schedule Name
+    Cooling_Setpoint_Schedule; !- Cooling Setpoint Temperature Schedule Name
+
+ZoneControl:Thermostat,
+    Main_Office_Thermostat,  !- Name
+    Main_Office_Zone,        !- Zone Name
+    Office_Dual_Thermostat,  !- Control Type Schedule Name
+    ThermostatSetpoint:DualSetpoint, !- Control 1 Object Type
+    Office_Dual_Thermostat;  !- Control 1 Name
+
+People,
+    Main_Office_Occupants,   !- Name
+    Main_Office_Zone,        !- Zone Name
+    Occupancy_Schedule,      !- Number of People Schedule Name
+    People,                  !- Number of People Calculation Method
+    50,                      !- Number of People
+    ,                        !- People per Zone Floor Area {person/m2}
+    ,                        !- Zone Floor Area per Person {m2/person}
+    0.3,                     !- Fraction Radiant
+    AutoCalculate,           !- Sensible Heat Fraction
+    Activity_Schedule;       !- Activity Level Schedule Name
+
+Schedule:Compact,
+    Occupancy_Schedule,      !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 08:00, 0.0,       !- Unoccupied
+    Until: 18:00, 1.0,       !- Peak Occupancy (50 people)
+    Until: 24:00, 0.0;       !- Unoccupied
+
+Schedule:Compact,
+    Activity_Schedule,       !- Name
+    Any Number,              !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00, 120.0;     !- Office activity ~ 120 W/person (1.2 met)
+
+Lights,
+    Main_Office_Lights,      !- Name
+    Main_Office_Zone,        !- Zone Name
+    Lighting_Schedule,       !- Schedule Name
+    Watts/Area,              !- Design Level Calculation Method
+    ,                        !- Lighting Level {W}
+    10.0,                    !- Watts per Zone Floor Area {W/m2}
+    ,                        !- Watts per Person {W/person}
+    0.0,                     !- Return Air Fraction
+    0.7,                     !- Fraction Radiant
+    0.2;                     !- Fraction Visible
+
+Schedule:Compact,
+    Lighting_Schedule,       !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 07:00, 0.05,
+    Until: 19:00, 1.00,
+    Until: 24:00, 0.05;
+
+ElectricEquipment,
+    Main_Office_Equipment,   !- Name
+    Main_Office_Zone,        !- Zone Name
+    Equipment_Schedule,      !- Schedule Name
+    Watts/Area,              !- Design Level Calculation Method
+    ,                        !- Design Level {W}
+    12.0,                    !- Watts per Zone Floor Area {W/m2}
+    ,                        !- Watts per Person {W/person}
+    0.0,                     !- Fraction Latent
+    0.5,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+Schedule:Compact,
+    Equipment_Schedule,      !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 07:00, 0.10,
+    Until: 19:00, 1.00,
+    Until: 24:00, 0.10;
+
+DesignSpecification:OutdoorAir,
+    Main_Office_OA_Spec,     !- Name
+    Sum,                     !- Outdoor Air Method
+    0.0094,                  !- Outdoor Air Flow per Person {m3/s-person}
+    0.0007,                  !- Outdoor Air Flow per Zone Floor Area {m3/s-m2}
+    0.0;                     !- Outdoor Air Flow per Zone {m3/s}

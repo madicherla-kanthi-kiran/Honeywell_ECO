@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Loop Building Agents - Autonomous Physical AI Platform</title>
+    <meta name="description" content="SmartBuildingAI autonomous closed-loop HVAC optimization dashboard with real-time telemetry, MCP tools, and quantitative energy savings.">
+    <!-- Google Fonts & Chart.js & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(18, 24, 38, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-green: #10b981;
+            --accent-cyan: #06b6d4;
+            --accent-blue: #3b82f6;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 1.5rem;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #000;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+            border: none;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Status indicator */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-pill .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-green);
+        }
+
+        .kpi-card.blue::before { background: var(--accent-blue); }
+        .kpi-card.cyan::before { background: var(--accent-cyan); }
+        .kpi-card.amber::before { background: var(--accent-amber); }
+        .kpi-card.violet::before { background: var(--accent-violet); }
+        .kpi-card.rose::before { background: var(--accent-rose); }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        /* Tab navigation */
+        .tab-bar {
+            display: flex;
+            gap: 0.25rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.25rem;
+            margin-bottom: 1.5rem;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(16,185,129,0.15);
+            color: var(--accent-green);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text-primary);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Main Content Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s;
+        }
+
+        .chart-card:hover {
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        /* Charts full-width row */
+        .charts-full-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .charts-full-row { grid-template-columns: 1fr; }
+        }
+
+        /* Terminal & Agent Log Stream */
+        .terminal-card {
+            background: rgba(10, 14, 23, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 500px;
+        }
+
+        .terminal-body {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            background: #050811;
+            border-radius: 10px;
+            padding: 1rem;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 520px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-entry {
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .log-time { color: var(--accent-cyan); font-weight: bold; }
+        .log-tool { color: var(--accent-amber); }
+        .log-reason { color: #d1d5db; margin-top: 0.25rem; display: block; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .badge.llm { background: rgba(139,92,246,0.15); color: var(--accent-violet); }
+        .badge.rules { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+
+        /* MCP Tools Panel */
+        .mcp-tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .mcp-tool-chip {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.78rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mcp-tool-chip:hover {
+            background: rgba(16,185,129,0.1);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .mcp-tool-chip i {
+            margin-right: 0.35rem;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--card-border);
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11,15,25,0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .spinner {
+            width: 48px; height: 48px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: var(--accent-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <div style="color: var(--accent-green); font-weight: 600;">Running 24h Closed-Loop Simulation...</div>
+        <div style="color: var(--text-muted); font-size: 0.85rem;">96 timesteps × 15 min | MCP → LLM → EnergyPlus</div>
+    </div>
+
+    <header>
+        <div class="logo-box">
+            <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+            <div>
+                <h1>Eco-Loop Building Agents</h1>
+                <div class="subtitle">PHYSICAL AI CLOSED-LOOP CONTROL // MCP PROTOCOL v2.0</div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <div class="status-pill"><span class="dot"></span> MCP Server Active</div>
+            <button class="btn" id="btn-reset" onclick="resetSimulation()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            <button class="btn" id="btn-step" onclick="stepSimulation()"><i class="fa-solid fa-step-forward"></i> Single Step</button>
+            <button class="btn btn-primary" id="btn-run" onclick="runFullDay()"><i class="fa-solid fa-play"></i> Run 24h AI Loop</button>
+            <button class="btn btn-secondary" id="btn-export" onclick="exportResults()"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+    </header>
+
+    <!-- KPI Gauges -->
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label"><i class="fa-solid fa-bolt"></i> Total Energy Savings</div>
+            <div class="kpi-value" id="kpi-kwh-saved">0.0 %</div>
+            <div class="kpi-sub" id="kpi-kwh-detail">0.0 kWh saved vs Baseline</div>
+        </div>
+        <div class="kpi-card cyan">
+            <div class="kpi-label"><i class="fa-solid fa-smog"></i> Carbon Reduction</div>
+            <div class="kpi-value" id="kpi-carbon-saved">0.0 %</div>
+            <div class="kpi-sub" id="kpi-carbon-detail">0.0 kg CO₂e avoided</div>
+        </div>
+        <div class="kpi-card blue">
+            <div class="kpi-label"><i class="fa-solid fa-chart-line"></i> Peak Demand Shaved</div>
+            <div class="kpi-value" id="kpi-peak-shaved">0.0 kW</div>
+            <div class="kpi-sub" id="kpi-peak-detail">Baseline: 0 kW | AI: 0 kW</div>
+        </div>
+        <div class="kpi-card amber">
+            <div class="kpi-label"><i class="fa-solid fa-face-smile"></i> PMV Comfort Score</div>
+            <div class="kpi-value" id="kpi-pmv-compliance">100.0 %</div>
+            <div class="kpi-sub">ASHRAE 55 Bounds [-0.5, +0.5]</div>
+        </div>
+        <div class="kpi-card violet">
+            <div class="kpi-label"><i class="fa-solid fa-wrench"></i> MCP Tools Active</div>
+            <div class="kpi-value" id="kpi-mcp-tools">13</div>
+            <div class="kpi-sub" id="kpi-mcp-detail">JSON-RPC 2.0 Endpoints</div>
+        </div>
+        <div class="kpi-card rose">
+            <div class="kpi-label"><i class="fa-solid fa-brain"></i> Agent Decisions</div>
+            <div class="kpi-value" id="kpi-agent-decisions">0</div>
+            <div class="kpi-sub" id="kpi-agent-mode">Awaiting Simulation</div>
+        </div>
+    </section>
+
+    <!-- Tab Navigation -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('charts')"><i class="fa-solid fa-chart-area"></i> Charts</button>
+        <button class="tab-btn" onclick="switchTab('carbon')"><i class="fa-solid fa-cloud"></i> Carbon & IAQ</button>
+        <button class="tab-btn" onclick="switchTab('mcp')"><i class="fa-solid fa-plug"></i> MCP Tools</button>
+    </div>
+
+    <!-- Tab: Charts (default) -->
+    <div class="tab-content active" id="tab-charts">
+        <div class="dashboard-grid">
+            <div>
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-bolt" style="color: var(--accent-amber)"></i> Real-Time Power Demand (kW)</div>
+                        <span class="badge" id="sim-time-badge">Hour 00:00</span>
+                    </div>
+                    <div class="chart-container"><canvas id="powerChart"></canvas></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-temperature-three-quarters" style="color: var(--accent-cyan)"></i> Thermal Control & Dynamic Setpoints (°C)</div>
+                    </div>
+                    <div class="chart-container"><canvas id="tempChart"></canvas></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-layer-group" style="color: var(--accent-green)"></i> ASHRAE 55 Comfort (PMV) Index</div>
+                    </div>
+                    <div class="chart-container"><canvas id="pmvChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- AI Agent Log Stream -->
+            <div>
+                <div class="terminal-card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-brain" style="color: var(--accent-green)"></i> Cognitive Agent Log</div>
+                        <span class="badge" id="agent-mode-badge">Rules Engine</span>
+                    </div>
+                    <div class="terminal-body" id="terminal-logs">
+                        <div class="log-entry">
+                            <span class="log-time">[SYSTEM INITIALIZED]</span><br>
+                            Eco-Loop Autonomous Agent connected to EnergyPlus simulation engine via MCP Protocol.<br>
+                            13 MCP tools registered. Ready for closed-loop execution.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Carbon & IAQ -->
+    <div class="tab-content" id="tab-carbon">
+        <div class="charts-full-row">
+            <div class="chart-card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-cloud" style="color: var(--accent-cyan)"></i> Grid Carbon Intensity & Cumulative Emissions</div>
+                </div>
+                <div class="chart-container"><canvas id="carbonChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-wind" style="color: var(--accent-blue)"></i> Indoor Air Quality — CO₂ (ppm)</div>
+                </div>
+                <div class="chart-container"><canvas id="co2Chart"></canvas></div>
+            </div>
+        </div>
+        <div class="charts-full-row">
+            <div class="chart-card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-sun" style="color: var(--accent-amber)"></i> Outdoor Conditions (Temp & Solar)</div>
+                </div>
+                <div class="chart-container"><canvas id="weatherChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-users" style="color: var(--accent-violet)"></i> Occupancy Profile & Ventilation Rate</div>
+                </div>
+                <div class="chart-container"><canvas id="occupancyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: MCP Tools -->
+    <div class="tab-content" id="tab-mcp">
+        <div class="chart-card">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-plug" style="color: var(--accent-green)"></i> Model Context Protocol (MCP) Tools Registry</div>
+                <span class="badge">13 Tools Registered</span>
+            </div>
+            <div class="mcp-tools-grid" id="mcp-tools-list">
+                <div class="mcp-tool-chip"><i class="fa-solid fa-file-code"></i> parse_idf_file</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-wave-square"></i> stream_simulation_step</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-sliders"></i> apply_ecm_controls</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-clipboard-list"></i> extract_simulation_logs</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-chart-pie"></i> evaluate_savings_metrics</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-cloud-sun"></i> read_weather</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-bolt"></i> read_power</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-pen-to-square"></i> modify_setpoint</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-scroll"></i> parse_logs</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-shield-halved"></i> validate_action</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-thermometer-half"></i> read_temperature</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-rotate"></i> restart_simulation</div>
+                <div class="mcp-tool-chip"><i class="fa-solid fa-floppy-disk"></i> save_results</div>
+            </div>
+        </div>
+
+        <div class="chart-card" style="margin-top:1.5rem;">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-database" style="color:var(--accent-blue)"></i> Building Model Info</div>
+            </div>
+            <div id="building-info" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--text-secondary);padding:0.5rem;">
+                Loading building model...
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Eco-Loop Building Agents v2.0 — Autonomous Physical AI Closed-Loop Control Platform — MCP Protocol + EnergyPlus API</p>
+    </footer>
+
+    <script>
+        // =============== Chart Setup ===============
+        const chartConfigDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9ca3af', font: { family: 'Outfit', size: 11 } } } },
+            scales: {
+                x: { ticks: { color: '#6b7280', maxTicksLimit: 24 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { ticks: { color: '#6b7280' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+            }
+        };
+
+        const powerChart = new Chart(document.getElementById('powerChart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Baseline (kW)', data: [], borderColor: '#f43f5e', borderWidth: 2, tension: 0.3, fill: false, pointRadius: 0 },
+                    { label: 'AI Optimized (kW)', data: [], borderColor: '#10b981', borderWidth: 2, tension: 0.3, fill: true, backgroundColor: 'rgba(16,185,129,0.08)', pointRadius: 0 }
+                ]
+            },
+            options: chartConfigDefaults
+        });
+
+        const tempChart = new Chart(document.getElementById('tempChart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Outdoor °C', data: [], borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4,4], fill: false, pointRadius: 0 },
+                    { label: 'Baseline Zone °C', data: [], borderColor: '#f43f5e', borderWidth: 2, fill: false, pointRadius: 0 },
+                    { label: 'AI Zone °C', data: [], borderColor: '#06b6d4', borderWidth: 2, fill: false, pointRadius: 0 },
+                    { label: 'Cooling Setpoint °C', data: [], borderColor: '#10b981', borderWidth: 2, borderDash: [2,2], fill: false, pointRadius: 0 }
+                ]
+            },
+            options: chartConfigDefaults
+        });
+
+        const pmvChart = new Chart(document.getElementById('pmvChart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'AI PMV', data: [], borderColor: '#10b981', borderWidth: 2, fill: true, backgroundColor: 'rgba(16,185,129,0.08)', pointRadius: 0 },
+                    { label: 'Baseline PMV', data: [], borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [3,3], fill: false, pointRadius: 0 },
+                    { label: 'Upper Limit (+0.5)', data: [], borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderDash: [4,4], fill: false, pointRadius: 0 },
+                    { label: 'Lower Limit (-0.5)', data: [], borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderDash: [4,4], fill: false, pointRadius: 0 }
+                ]
+            },
+            options: chartConfigDefaults
+        });
+
+        const carbonChart = new Chart(document.getElementById('carbonChart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Grid Carbon (gCO₂/kWh)', data: [], borderColor: '#f59e0b', borderWidth: 2, fill: true, backgroundColor: 'rgba(245,158,11,0.06)', pointRadius: 0, yAxisID: 'y' },
+                    { label: 'Baseline Cum. Carbon (kg)', data: [], borderColor: '#f43f5e', borderWidth: 2, fill: false, pointRadius: 0, yAxisID: 'y1' },
+                    { label: 'AI Cum. Carbon (kg)', data: [], borderColor: '#10b981', borderWidth: 2, fill: false, pointRadius: 0, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                ...chartConfigDefaults,
+                scales: {
+                    ...chartConfigDefaults.scales,
+                    y: { ...chartConfigDefaults.scales.y, position: 'left', title: { display: true, text: 'gCO₂/kWh', color: '#6b7280' } },
+                    y1: { ...chartConfigDefaults.scales.y, position: 'right', title: { display: true, text: 'kg CO₂', color: '#6b7280' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        const co2Chart = new Chart(document.getElementById('co2Chart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Baseline CO₂ (ppm)', data: [], borderColor: '#f43f5e', borderWidth: 2, fill: false, pointRadius: 0 },
+                    { label: 'AI CO₂ (ppm)', data: [], borderColor: '#10b981', borderWidth: 2, fill: false, pointRadius: 0 },
+                    { label: 'ASHRAE Limit (800 ppm)', data: [], borderColor: 'rgba(244,63,94,0.3)', borderWidth: 1, borderDash: [4,4], fill: false, pointRadius: 0 }
+                ]
+            },
+            options: chartConfigDefaults
+        });
+
+        const weatherChart = new Chart(document.getElementById('weatherChart'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Outdoor Temp (°C)', data: [], borderColor: '#f59e0b', borderWidth: 2, fill: false, pointRadius: 0, yAxisID: 'y' },
+                    { label: 'Solar Radiation (W/m²)', data: [], borderColor: '#06b6d4', borderWidth: 1.5, fill: true, backgroundColor: 'rgba(6,182,212,0.06)', pointRadius: 0, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                ...chartConfigDefaults,
+                scales: {
+                    ...chartConfigDefaults.scales,
+                    y: { ...chartConfigDefaults.scales.y, position: 'left', title: { display: true, text: '°C', color: '#6b7280' } },
+                    y1: { ...chartConfigDefaults.scales.y, position: 'right', title: { display: true, text: 'W/m²', color: '#6b7280' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        const occupancyChart = new Chart(document.getElementById('occupancyChart'), {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Occupants', data: [], backgroundColor: 'rgba(139,92,246,0.4)', borderColor: '#8b5cf6', borderWidth: 1, yAxisID: 'y' },
+                    { label: 'Ventilation Rate (m³/s)', data: [], type: 'line', borderColor: '#10b981', borderWidth: 2, fill: false, pointRadius: 0, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                ...chartConfigDefaults,
+                scales: {
+                    ...chartConfigDefaults.scales,
+                    y: { ...chartConfigDefaults.scales.y, position: 'left', title: { display: true, text: 'Persons', color: '#6b7280' } },
+                    y1: { ...chartConfigDefaults.scales.y, position: 'right', title: { display: true, text: 'm³/s', color: '#6b7280' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+
+        // =============== Tab Switching ===============
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+
+        // =============== Agent Log ===============
+        function appendLog(hour, ecm, status, reason, llmUsed) {
+            const container = document.getElementById('terminal-logs');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const modeBadge = llmUsed ? '<span class="badge llm">LLM</span>' : '<span class="badge rules">Rules</span>';
+            entry.innerHTML = `
+                <span class="log-time">[Hour ${hour.toFixed(2)}]</span> 
+                <span class="log-tool">MCP::apply_ecm_controls</span> → <span class="badge">${status}</span> ${modeBadge}<br>
+                <small>Cool: ${ecm.cooling_setpoint}°C | Heat: ${ecm.heating_setpoint}°C | Econ: ${ecm.economizer_active || false}</small>
+                <span class="log-reason">${reason}</span>
+            `;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // =============== Clear All Charts ===============
+        function clearAllCharts() {
+            [powerChart, tempChart, pmvChart, carbonChart, co2Chart, weatherChart, occupancyChart].forEach(chart => {
+                chart.data.labels = [];
+                chart.data.datasets.forEach(ds => ds.data = []);
+            });
+        }
+
+        // =============== API Calls ===============
+        async function stepSimulation() {
+            document.getElementById('btn-step').disabled = true;
+            const res = await fetch('/api/simulation/step', { method: 'POST' });
+            const data = await res.json();
+            pushStepData(data.telemetry, data.control_log);
+            updateKPIs(data.savings);
+            document.getElementById('btn-step').disabled = false;
+        }
+
+        async function runFullDay() {
+            document.getElementById('loading-overlay').classList.add('active');
+            document.getElementById('btn-run').disabled = true;
+            document.getElementById('terminal-logs').innerHTML = '<div class="log-entry"><span class="log-time">[EXECUTING 24H SIMULATION]</span> Running closed-loop feedback reasoning...</div>';
+            
+            clearAllCharts();
+
+            const res = await fetch('/api/simulation/run_full_day', { method: 'POST' });
+            const data = await res.json();
+
+            data.history.forEach((step, idx) => {
+                pushStepData(step.telemetry, step.control_log);
+                if (idx % 4 === 0) {
+                    appendLog(step.telemetry.hour, step.control_log.ecm_applied, step.control_log.injection_status, step.control_log.reasoning, step.control_log.llm_used);
+                }
+            });
+
+            updateAllCharts();
+            updateKPIs(data.summary_savings);
+
+            document.getElementById('sim-time-badge').innerText = 'Full 24h Loop Complete';
+            document.getElementById('kpi-agent-decisions').innerText = data.history.length;
+            document.getElementById('kpi-agent-mode').innerText = data.agent_logs.some(l => l.llm_used) ? 'LLM + Rules Hybrid' : 'Domain Physics Rules';
+            document.getElementById('agent-mode-badge').innerText = data.agent_logs.some(l => l.llm_used) ? 'LLM Active' : 'Rules Engine';
+
+            document.getElementById('loading-overlay').classList.remove('active');
+            document.getElementById('btn-run').disabled = false;
+        }
+
+        async function resetSimulation() {
+            await fetch('/api/simulation/reset', { method: 'POST' });
+            window.location.reload();
+        }
+
+        async function exportResults() {
+            const res = await fetch('/api/mcp/tool/save_results', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+            const data = await res.json();
+            if (data.status === 'SAVED') {
+                alert(`Results exported to ${data.output_path} (${data.rows_written} rows)`);
+            } else {
+                alert('No data to export. Run a simulation first.');
+            }
+        }
+
+        // =============== Data Push ===============
+        function pushStepData(tel, log) {
+            const hStr = `H${tel.hour.toFixed(1)}`;
+
+            powerChart.data.labels.push(hStr);
+            powerChart.data.datasets[0].data.push(tel.baseline.power_kw);
+            powerChart.data.datasets[1].data.push(tel.ai.power_kw);
+
+            tempChart.data.labels.push(hStr);
+            tempChart.data.datasets[0].data.push(tel.outdoor.temp);
+            tempChart.data.datasets[1].data.push(tel.baseline.temp);
+            tempChart.data.datasets[2].data.push(tel.ai.temp);
+            tempChart.data.datasets[3].data.push(tel.ai.cooling_sp);
+
+            pmvChart.data.labels.push(hStr);
+            pmvChart.data.datasets[0].data.push(tel.ai.pmv);
+            pmvChart.data.datasets[1].data.push(tel.baseline.pmv);
+            pmvChart.data.datasets[2].data.push(0.5);
+            pmvChart.data.datasets[3].data.push(-0.5);
+
+            carbonChart.data.labels.push(hStr);
+            carbonChart.data.datasets[0].data.push(tel.outdoor.carbon_intensity_g_kwh);
+            carbonChart.data.datasets[1].data.push(tel.baseline.cum_carbon_kg);
+            carbonChart.data.datasets[2].data.push(tel.ai.cum_carbon_kg);
+
+            co2Chart.data.labels.push(hStr);
+            co2Chart.data.datasets[0].data.push(tel.baseline.co2);
+            co2Chart.data.datasets[1].data.push(tel.ai.co2);
+            co2Chart.data.datasets[2].data.push(800);
+
+            weatherChart.data.labels.push(hStr);
+            weatherChart.data.datasets[0].data.push(tel.outdoor.temp);
+            weatherChart.data.datasets[1].data.push(tel.outdoor.solar_w_m2);
+
+            occupancyChart.data.labels.push(hStr);
+            occupancyChart.data.datasets[0].data.push(tel.occupants || 0);
+            occupancyChart.data.datasets[1].data.push(log.ecm_applied?.ventilation_rate || tel.ai.vent_rate || 0.6);
+        }
+
+        function updateAllCharts() {
+            [powerChart, tempChart, pmvChart, carbonChart, co2Chart, weatherChart, occupancyChart].forEach(c => c.update());
+        }
+
+        function updateKPIs(s) {
+            if (!s) return;
+            document.getElementById('kpi-kwh-saved').innerText = `${s.kwh_savings_percent}%`;
+            document.getElementById('kpi-kwh-detail').innerText = `${s.kwh_saved_total} kWh saved vs Baseline`;
+            document.getElementById('kpi-carbon-saved').innerText = `${s.carbon_savings_percent}%`;
+            document.getElementById('kpi-carbon-detail').innerText = `${s.carbon_saved_kg} kg CO₂e avoided`;
+            document.getElementById('kpi-peak-shaved').innerText = `${(s.baseline_peak_kw - s.ai_peak_kw).toFixed(1)} kW`;
+            document.getElementById('kpi-peak-detail').innerText = `Baseline: ${s.baseline_peak_kw} kW | AI: ${s.ai_peak_kw} kW`;
+            document.getElementById('kpi-pmv-compliance').innerText = `${s.pmv_comfort_compliance_percent}%`;
+        }
+
+        // =============== Load Building Info ===============
+        async function loadBuildingInfo() {
+            try {
+                const res = await fetch('/api/building/info');
+                const data = await res.json();
+                const info = data.building_info || {};
+                document.getElementById('building-info').innerHTML = `<pre>${JSON.stringify(info, null, 2)}</pre>`;
+            } catch(e) {
+                document.getElementById('building-info').innerText = 'Could not load building model info.';
+            }
+        }
+
+        // =============== Auto-Start ===============
+        window.addEventListener('DOMContentLoaded', () => {
+            loadBuildingInfo();
+            runFullDay();
+        });
+    </script>
+</body>
+</html>
