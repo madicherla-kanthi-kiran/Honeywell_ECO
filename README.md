@@ -1,5 +1,7 @@
 # 🌿 Eco-Loop Building Agents — SmartBuildingAI v2.0
 
+[![CI](https://github.com/madicherla-kanthi-kiran/Honeywell_ECO/actions/workflows/ci.yml/badge.svg)](https://github.com/madicherla-kanthi-kiran/Honeywell_ECO/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > **Autonomous Physical AI Closed-Loop Building Energy Optimization Platform**  
 > EnergyPlus Physics Engine · Model Context Protocol (MCP) · Open-Source LLM · SQLite Telemetry Database
 
@@ -13,11 +15,20 @@
 | 🌫️ Carbon Reduction | **23.4%** CO₂ emissions reduction |
 | 😊 PMV Comfort Compliance | **100%** within ASHRAE 55 [-0.5, +0.5] |
 | 🔧 MCP Tools | **13** JSON-RPC endpoints |
-| 🧪 Test Suite | **37/37 passing** |
+| 🧪 Test Suite | **47/47 passing** |
 
 ---
 
 ## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    Physics[EnergyPlus / physics emulator] --> Sensors[Sensor collector] --> DB[(SQLite telemetry)]
+    DB --> Agent[Cognitive agent: local LLM + reasoning + domain rules]
+    Agent --> MCP[MCP server, 13 tools] --> Actuator[HVAC actuator] --> Injector[IDF injector] --> Physics
+    Agent --> Evaluator[Evaluator / self-correction]
+    DB --> Dashboard[FastAPI dashboard]
+```
 
 ```
 EnergyPlus Physics Engine ──→ Sensor Collector ──→ SQLite DB
@@ -142,7 +153,7 @@ llmhoneywell/
 │   └── comparison.py              # Baseline vs AI comparison
 │
 ├── logs/                          # Auto-generated runtime logs
-└── tests/                         # Test suite (37 tests)
+└── tests/                         # Test suite (47 tests)
     ├── test_physics_engine.py
     ├── test_idf_parser.py
     ├── test_mcp_server.py
